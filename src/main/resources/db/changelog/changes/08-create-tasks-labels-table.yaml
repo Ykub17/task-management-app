@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-tasks-labels-table
+      author: ykub17
+      changes:
+        - createTable:
+            tableName: tasks_labels
+            columns:
+              - column:
+                  name: task_id
+                  type: BIGINT
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_tasks_labels
+                    nullable: false
+              - column:
+                  name: label_id
+                  type: BIGINT
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_tasks_labels
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: tasks_labels
+            baseColumnNames: task_id
+            constraintName: fk_tasks_labels_task
+            referencedTableName: tasks
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: tasks_labels
+            baseColumnNames: label_id
+            constraintName: fk_tasks_labels_label
+            referencedTableName: labels
+            referencedColumnNames: id
+            onDelete: CASCADE
