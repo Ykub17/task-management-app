@@ -15,4 +15,5 @@ public interface TaskService {
     TaskResponseDto update(String email, Long id, TaskRequestDto requestDto);
 
     void delete(String email, Long id);
+
 }

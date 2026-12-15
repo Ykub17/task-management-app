@@ -1,14 +1,18 @@
 package mate.academy.taskmanagement.service.impl;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import mate.academy.taskmanagement.dto.TaskRequestDto;
 import mate.academy.taskmanagement.dto.TaskResponseDto;
 import mate.academy.taskmanagement.exception.EntityNotFoundException;
 import mate.academy.taskmanagement.mapper.TaskMapper;
+import mate.academy.taskmanagement.model.Label;
 import mate.academy.taskmanagement.model.Project;
 import mate.academy.taskmanagement.model.Task;
 import mate.academy.taskmanagement.model.User;
+import mate.academy.taskmanagement.repository.LabelRepository;
 import mate.academy.taskmanagement.repository.ProjectRepository;
 import mate.academy.taskmanagement.repository.TaskRepository;
 import mate.academy.taskmanagement.repository.UserRepository;
@@ -25,6 +29,7 @@ public class TaskServiceImpl implements TaskService {
     private final ProjectRepository projectRepository;
     private final UserRepository userRepository;
     private final TaskMapper taskMapper;
+    private final LabelRepository labelRepository;
 
     @Override
     public TaskResponseDto create(String email, TaskRequestDto requestDto) {
@@ -35,6 +40,7 @@ public class TaskServiceImpl implements TaskService {
         Task task = taskMapper.toModel(requestDto);
         task.setProject(project);
         task.setAssignee(findAssignee(requestDto.getAssigneeId()));
+        task.setLabels(findLabels(requestDto.getLabelIds()));
         return taskMapper.toDto(taskRepository.save(task));
     }
 
@@ -59,6 +65,7 @@ public class TaskServiceImpl implements TaskService {
         Task task = findOwnedTask(email, id);
         taskMapper.updateFromDto(requestDto, task);
         task.setAssignee(findAssignee(requestDto.getAssigneeId()));
+        task.setLabels(findLabels(requestDto.getLabelIds()));
         return taskMapper.toDto(taskRepository.save(task));
     }
 
@@ -84,5 +91,16 @@ public class TaskServiceImpl implements TaskService {
         }
         return userRepository.findById(assigneeId).orElseThrow(
                 () -> new EntityNotFoundException("Can't find user by id " + assigneeId));
+    }
+
+    private Set<Label> findLabels(Set<Long> labelIds) {
+        if (labelIds == null || labelIds.isEmpty()) {
+            return new HashSet<>();
+        }
+        List<Label> labels = labelRepository.findAllById(labelIds);
+        if (labels.size() != labelIds.size()) {
+            throw new EntityNotFoundException("Some labels were not found: " + labelIds);
+        }
+        return new HashSet<>(labels);
     }
 }

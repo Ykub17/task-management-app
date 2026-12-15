@@ -3,6 +3,7 @@ package mate.academy.taskmanagement.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
+import java.util.Set;
 import lombok.Getter;
 import lombok.Setter;
 import mate.academy.taskmanagement.model.TaskPriority;
@@ -22,4 +23,5 @@ public class TaskRequestDto {
     @NotNull
     private Long projectId;
     private Long assigneeId;
+    private Set<Long> labelIds;
 }

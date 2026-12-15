@@ -1,6 +1,7 @@
 package mate.academy.taskmanagement.dto;
 
 import java.time.LocalDate;
+import java.util.Set;
 import lombok.Getter;
 import lombok.Setter;
 import mate.academy.taskmanagement.model.TaskPriority;
@@ -17,4 +18,5 @@ public class TaskResponseDto {
     private LocalDate dueDate;
     private Long projectId;
     private Long assigneeId;
+    private Set<Long> labelIds;
 }
