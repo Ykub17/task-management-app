@@ -35,4 +35,11 @@ public class CustomGlobalExceptionHandler {
                 .status(HttpStatus.CONFLICT)
                 .body(exception.getMessage());
     }
+
+    @ExceptionHandler(FileStorageException.class)
+    public ResponseEntity<String> handleFileStorage(FileStorageException ex) {
+        String reason = ex.getCause() == null ? "" : ": " + ex.getCause().getMessage();
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(ex.getMessage() + reason);
+    }
+
 }
