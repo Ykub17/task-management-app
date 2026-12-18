@@ -2,6 +2,7 @@ package mate.academy.taskmanagement.service.impl;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import mate.academy.taskmanagement.dto.TaskRequestDto;
@@ -16,6 +17,7 @@ import mate.academy.taskmanagement.repository.LabelRepository;
 import mate.academy.taskmanagement.repository.ProjectRepository;
 import mate.academy.taskmanagement.repository.TaskRepository;
 import mate.academy.taskmanagement.repository.UserRepository;
+import mate.academy.taskmanagement.service.NotificationService;
 import mate.academy.taskmanagement.service.TaskService;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -30,6 +32,7 @@ public class TaskServiceImpl implements TaskService {
     private final UserRepository userRepository;
     private final TaskMapper taskMapper;
     private final LabelRepository labelRepository;
+    private final NotificationService notificationService;
 
     @Override
     public TaskResponseDto create(String email, TaskRequestDto requestDto) {
@@ -41,7 +44,9 @@ public class TaskServiceImpl implements TaskService {
         task.setProject(project);
         task.setAssignee(findAssignee(requestDto.getAssigneeId()));
         task.setLabels(findLabels(requestDto.getLabelIds()));
-        return taskMapper.toDto(taskRepository.save(task));
+        Task saved = taskRepository.save(task);
+        notificationService.notifyTaskAssigned(saved);
+        return taskMapper.toDto(saved);
     }
 
     @Override
@@ -63,10 +68,16 @@ public class TaskServiceImpl implements TaskService {
     @Override
     public TaskResponseDto update(String email, Long id, TaskRequestDto requestDto) {
         Task task = findOwnedTask(email, id);
+        final Long oldAssigneeId =
+                task.getAssignee() == null ? null : task.getAssignee().getId();
         taskMapper.updateFromDto(requestDto, task);
         task.setAssignee(findAssignee(requestDto.getAssigneeId()));
         task.setLabels(findLabels(requestDto.getLabelIds()));
-        return taskMapper.toDto(taskRepository.save(task));
+        Task saved = taskRepository.save(task);
+        if (!Objects.equals(oldAssigneeId, requestDto.getAssigneeId())) {
+            notificationService.notifyTaskAssigned(saved);
+        }
+        return taskMapper.toDto(saved);
     }
 
     @Override
